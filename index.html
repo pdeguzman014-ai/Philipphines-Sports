@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Pinoy Games Collection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 35px;
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.25);
+            padding: 45px;
+            max-width: 800px;
+            width: 95%;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #667eea);
+            border-radius: 37px;
+            z-index: -1;
+            animation: borderGlow 3s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        h1 {
+            color: #4a00e0;
+            font-size: 3.2em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 10px rgba(74, 0, 224, 0.4);
+            font-weight: 900;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShimmer 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textShimmer {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 45px;
+            font-size: 1.4em;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        .menu {
+            display: block;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border: none;
+            color: white;
+            padding: 22px 45px;
+            margin: 18px;
+            border-radius: 60px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.5);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s;
+        }
+
+        .game-btn:hover::before {
+            left: 100%;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-8px) scale(1.08);
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.7);
+            filter: brightness(1.1);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 50%, #ff8a80 100%);
+            margin-top: 35px;
+        }
+
+        .back-btn:hover {
+            box-shadow: 0 25px 50px rgba(255, 107, 107, 0.7);
+        }
+
+        .game-canvas {
+            border: 6px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                       linear-gradient(45deg, #667eea, #764ba2, #f093fb) border-box;
+            border-radius: 25px;
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 20px 40px rgba(74, 0, 224, 0.3);
+        }
+
+        .score {
+            font-size: 2em;
+            color: #4a00e0;
+            margin: 30px 0;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(74, 0, 224, 0.3);
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            border-radius: 25px;
+            padding: 30px;
+            margin: 30px 0;
+            border-left: 10px solid #667eea;
+            font-size: 1.3em;
+            line-height: 2;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .controls {
+            background: linear-gradient(135deg, rgba(74, 0, 224, 0.08), rgba(142, 45, 226, 0.08));
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            font-weight: bold;
+            border: 3px dashed #8e2de2;
+            font-size: 1.1em;
+        }
+
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            background: linear-gradient(135deg, rgba(74, 0, 224, 0.1), rgba(240, 147, 251, 0.1));
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item {
+            text-align: center;
+            font-weight: bold;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: scale(1.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 2px solid #667eea;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            border-radius: 13px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: progressShine 2s infinite;
+        }
+
+        @keyframes progressShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .level-indicator {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Main Menu -->
+        <div id="menu" class="menu">
+            <h1>🎯 Ultimate Pinoy Games</h1>
+            <p class="subtitle">Master the classics with modern twists!</p>
+            
+            <button class="game-btn bounce" onclick="startGame('luksong-baka')">
+                🐄 Luksong Baka
+            </button>
+            <button class="game-btn pulse" onclick="startGame('chinese-garter')">
+                🎀 Chinese Garter
+            </button>
+            <button class="game-btn" onclick="startGame('jackstone')">
+                ⭐ Jackstone
+            </button>
+        </div>
+
+        <!-- Luksong Baka Game -->
+        <div id="luksong-baka-game" class="game-screen">
+            <h2>🐄 Luksong Baka (Leap Frog)</h2>
+            <div class="instructions">
+                Jump over the "baka" (cow/player) who gets higher each level! 
+                Time your jump perfectly using SPACEBAR. The cow starts low and gradually stands up!
+            </div>
+            <div class="controls">
+                Controls: SPACEBAR to jump | Hold for longer jumps
+            </div>
+            <div class="level-indicator">
+                Level <span id="baka-level">1</span> - Cow Height: <span id="baka-height">Low</span>
+            </div>
+            <canvas id="luksong-baka-canvas" class="game-canvas" width="700" height="400"></canvas>
+            <div class="progress-bar">
+                <div id="jump-power" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div>Successful Jumps</div>
+                    <div class="score"><span id="baka-jumps">0</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>Current Level</div>
+                    <div class="score"><span id="baka-current-level">1</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>High Score</div>
+                    <div class="score"><span id="baka-high">0</span></div>
+                </div>
+            </div>
+            <button class="game-btn" onclick="resetLuksongBaka()">New Game</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Chinese Garter Game -->
+        <div id="chinese-garter-game" class="game-screen">
+            <h2>🎀 Chinese Garter</h2>
+            <div class="instructions">
+                Jump over the moving garter! It starts at ankle level and goes higher each round.
+                Use arrow keys to move and SPACEBAR to jump. Don't touch the garter!
+            </div>
+            <div class="controls">
+                Controls: Arrow Keys to move, SPACEBAR to jump
+            </div>
+            <div class="level-indicator">
+                Round <span id="garter-round">1</span> - Height: <span id="garter-height">Ankle</span>
+            </div>
+            <canvas id="chinese-garter-canvas" class="game-canvas" width="700" height="400"></canvas>
+            <div class="progress-bar">
+                <div id="garter-progress" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div>Rounds Cleared</div>
+                    <div class="score"><span id="garter-rounds">0</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>Perfect Jumps</div>
+                    <div class="score"><span id="garter-perfect">0</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>High Score</div>
+                    <div class="score"><span id="garter-high">0</span></div>
+                </div>
+            </div>
+            <button class="game-btn" onclick="resetChineseGarter()">New Game</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Jackstone Game -->
+        <div id="jackstone-game" class="game-screen">
+            <h2>⭐ Jackstone (Jacks)</h2>
+            <div class="instructions">
+                Catch falling jacks while bouncing the ball! Click to catch jacks when the ball is in the air.
+                Start with "onesies" (catch 1 jack), then "twosies" (catch 2), and so on!
+            </div>
+            <div class="controls">
+                Controls: Click to bounce ball and catch jacks
+            </div>
+            <div class="level-indicator">
+                Playing: <span id="jack-mode">Onesies</span> - Need to catch: <span id="jack-need">1</span> jack(s)
+            </div>
+            <canvas id="jackstone-canvas" class="game-canvas" width="700" height="400"></canvas>
+            <div class="progress-bar">
+                <div id="jack-progress" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div>Current Round</div>
+                    <div class="score"><span id="jack-round">1</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>Jacks Caught</div>
+                    <div class="score"><span id="jack-caught">0</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>High Score</div>
+                    <div class="score"><span id="jack-high">0</span></div>
+                </div>
+            </div>
+            <button class="game-btn" onclick="resetJackstone()">New Game</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentGame = null;
+        let gameStates = {
+            luksongBaka: {
+                level: 1,
+                jumps: 0,
+                high: 0,
+                player: { x: 100, y: 300, jumping: false, jumpHeight: 0, jumpPower: 0 },
+                cow: { x: 400, y: 350, height: 30 },
+                charging: false,
+                gamePhase: 'ready'
+            },
+            chineseGarter: {
+                round: 1,
+                roundsCleared: 0,
+                perfectJumps: 0,
+                high: 0,
+                player: { x: 100, y: 320, jumping: false, jumpHeight: 0 },
+                garter: { y: 320, moving: true, direction: 1, speed: 3 },
+                garterProgress: 0,
+                jumpWindow: false
+            },
+            jackstone: {
+                round: 1,
+                jacksCaught: 0,
+                high: 0,
+                ball: { x: 350, y: 350, bouncing: false, height: 0, bounceSpeed: 0 },
+                jacks: [],
+                targetJacks: 1,
+                jacksModes: ['Onesies', 'Twosies', 'Threesies', 'Foursies', 'Fivesies', 'Sixsies'],
+                gamePhase: 'ready'
+            }
+        };
+
+        let keys = {};
+        let animationId;
+        let mousePressed = false;
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            keys[e.code] = true;
+            
+            // Handle space key for different games
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (currentGame === 'luksong-baka') {
+                    startCharging();
+                } else if (currentGame === 'chinese-garter') {
+                    jumpGarter();
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+            keys[e.code] = false;
+            
+            if (e.code === 'Space' && currentGame === 'luksong-baka') {
+                jump();
+            }
+        });
+
+        // Load high scores
+        function loadHighScores() {
+            gameStates.luksongBaka.high = parseInt(localStorage.getItem('luksong-baka-high') || '0');
+            gameStates.chineseGarter.high = parseInt(localStorage.getItem('chinese-garter-high') || '0');
+            gameStates.jackstone.high = parseInt(localStorage.getItem('jackstone-high') || '0');
+        }
+
+        // Save high scores
+        function saveHighScore(game, score) {
+            const key = game + '-high';
+            const current = parseInt(localStorage.getItem(key) || '0');
+            if (score > current) {
+                localStorage.setItem(key, score.toString());
+                gameStates[game].high = score;
+                return true;
+            }
+            return false;
+        }
+
+        // Navigation
+        function showMenu() {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById('menu').style.display = 'block';
+            currentGame = null;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        function startGame(game) {
+            document.getElementById('menu').style.display = 'none';
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById(game + '-game').style.display = 'block';
+            currentGame = game;
+            
+            switch(game) {
+                case 'luksong-baka': initLuksongBaka(); break;
+                case 'chinese-garter': initChineseGarter(); break;
+                case 'jackstone': initJackstone(); break;
+            }
+        }
+
+        // LUKSONG BAKA GAME
+        function initLuksongBaka() {
+            const state = gameStates.luksongBaka;
+            state.level = 1;
+            state.jumps = 0;
+            state.player = { x: 100, y: 300, jumping: false, jumpHeight: 0, jumpPower: 0 };
+            state.cow = { x: 400, y: 350, height: 30 + (state.level - 1) * 20 };
+            state.charging = false;
+            state.gamePhase = 'ready';
+            
+            updateLuksongBakaScore();
+            animateLuksongBaka();
+        }
+
+        function startCharging() {
+            const state = gameStates.luksongBaka;
+            if (state.gamePhase === 'ready' && !state.player.jumping) {
+                state.charging = true;
+                state.gamePhase = 'charging';
+            }
+        }
+
+        function jump() {
+            const state = gameStates.luksongBaka;
+            if (state.charging) {
+                state.charging = false;
+                state.player.jumping = true;
+                state.player.jumpSpeed = -Math.max(10, state.player.jumpPower / 5);
+                state.gamePhase = 'jumping';
+                state.player.jumpPower = 0;
+            }
+        }
+
+        function animateLuksongBaka() {
+            if (currentGame !== 'luksong-baka') return;
+            
+            const canvas = document.getElementById('luksong-baka-canvas');
+            const ctx = canvas.getContext('2d');
+            const state = gameStates.luksongBaka;
+            
+            // Handle charging
+            if (state.charging) {
+                state.player.jumpPower = Math.min(100, state.player.jumpPower + 2);
+                document.getElementById('jump-power').style.width = state.player.jumpPower + '%';
+            }
+            
+            // Handle jumping
+            if (state.player.jumping) {
+                state.player.jumpHeight += state.player.jumpSpeed;
+                state.player.jumpSpeed += 0.8; // gravity
+                state.player.x += 4; // move forward
+                
+                // Check if landed
+                if (state.player.jumpHeight >= 0) {
+                    state.player.jumpHeight = 0;
+                    state.player.jumping = false;
+                    state.player.jumpSpeed = 0;
+                    
+                    // Check if cleared the cow
+                    if (state.player.x > state.cow.x + 50) {
+                        // Successful jump!
+                        state.jumps++;
+                        state.level++;
+                        state.cow.height = 30 + (state.level - 1) * 20;
+                        state.player.x = 100; // Reset position
+                        state.gamePhase = 'ready';
+                        saveHighScore('luksongBaka', state.jumps);
+                        updateLuksongBakaScore();
+                        
+                        if (state.level > 10) {
+                            alert(`Amazing! You completed all 10 levels! Total jumps: ${state.jumps}`);
+                            initLuksongBaka();
+                            return;
+                        }
+                    } else {
+                        // Failed jump
+                        alert(`Game Over! You couldn't clear the cow at level ${state.level}. Total jumps: ${state.jumps}`);
+                        saveHighScore('luksongBaka', state.jumps);
+                        initLuksongBaka();
+                        return;
+                    }
+                }
+            }
+            
+            // Draw
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#98FB98');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+            
+            // Draw cow (obstacle)
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(state.cow.x, state.cow.y - state.cow.height, 60, state.cow.height);
+            
+            // Cow details
+            ctx.fillStyle = '#654321';
+            ctx.beginPath();
+            ctx.arc(state.cow.x + 30, state.cow.y - state.cow.height + 15, 20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Cow eyes
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(state.cow.x + 25, state.cow.y - state.cow.height + 10, 4, 0, Math.PI * 2);
+            ctx.arc(state.cow.x + 35, state.cow.y - state.cow.height + 10, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(state.cow.x + 25, state.cow.y - state.cow.height + 10, 2, 0, Math.PI * 2);
+            ctx.arc(state.cow.x + 35, state.cow.y - state.cow.height + 10, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw player
+            const playerY = (canvas.height - 40) - state.player.jumpHeight;
+            ctx.fillStyle = state.charging ? '#FF6B6B' : '#4169E1';
+            ctx.beginPath();
+            ctx.arc(state.player.x, playerY, 16, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Player eyes
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(state.player.x - 5, playerY - 5, 3, 0, Math.PI * 2);
+            ctx.arc(state.player.x + 5, playerY - 5, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Jump arc prediction
+            if (state.charging) {
+                ctx.strokeStyle = 'rgba(255, 107, 107, 0.5)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                const jumpDistance = state.player.jumpPower * 4;
+                const jumpHeight = state.player.jumpPower * 2;
+                ctx.bezierCurveTo(
+                    state.player.x, playerY,
+                    state.player.x + jumpDistance/2, playerY - jumpHeight,
+                    state.player.x + jumpDistance, playerY
+                );
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            // Instructions
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'center';
+            if (state.gamePhase === 'ready') {
+                ctx.fillText('Hold SPACEBAR to charge jump power!', canvas.width/2, 30);
+            } else if (state.gamePhase === 'charging') {
+                ctx.fillText('Release SPACEBAR to jump!', canvas.width/2, 30);
+            }
+            
+            animationId = requestAnimationFrame(animateLuksongBaka);
+        }
+
+        function updateLuksongBakaScore() {
+            const heights = ['Low', 'Knee', 'Waist', 'Chest', 'Shoulder', 'Head', 'Very High', 'Extreme', 'Maximum', 'Legendary'];
+            document.getElementById('baka-level').textContent = gameStates.luksongBaka.level;
+            document.getElementById('baka-height').textContent = heights[Math.min(gameStates.luksongBaka.level - 1, heights.length - 1)];
+            document.getElementById('baka-jumps').textContent = gameStates.luksongBaka.jumps;
+            document.getElementById('baka-current-level').textContent = gameStates.luksongBaka.level;
+            document.getElementById('baka-high').textContent = gameStates.luksongBaka.high;
+        }
+
+        function resetLuksongBaka() {
+            initLuksongBaka();
+        }
+
+        // CHINESE GARTER GAME
+        function initChineseGarter() {
+            const state = gameStates.chineseGarter;
+            state.round = 1;
+            state.roundsCleared = 0;
+            state.perfectJumps = 0;
+            state.player = { x: 100, y: 320, jumping: false, jumpHeight: 0 };
+            state.garter = { y: 320, moving: true, direction: 1, speed: 3 };
+            state.garterProgress = 0;
+            state.jumpWindow = false;
+            
+            updateChineseGarterScore();
+            animateChineseGarter();
+        }
+
+        function jumpGarter() {
+            const state = gameStates.chineseGarter;
+            if (!state.player.jumping) {
+                state.player.jumping = true;
+                state.player.jumpSpeed = -15;
+                state.jumpWindow = true;
+            }
+        }
+
+        function animateChineseGarter() {
+            if (currentGame !== 'chinese-garter') return;
+            
+            const canvas = document.getElementById('chinese-garter-canvas');
+            const ctx = canvas.getContext('2d');
+            const state = gameStates.chineseGarter;
+            
+            // Handle player movement
+            const speed = 5;
+            if (keys['a'] || keys['arrowleft']) state.player.x -= speed;
+            if (keys['d'] || keys['arrowright']) state.player.x += speed;
+            
+            // Keep player in bounds
+            state.player.x = Math.max(20, Math.min(canvas.width - 20, state.player.x));
+            
+            // Handle jumping
+            if (state.player.jumping) {
+                state.player.jumpHeight += state.player.jumpSpeed;
+                state.player.jumpSpeed += 0.8; // gravity
+                
+                if (state.player.jumpHeight >= 0) {
+                    state.player.jumpHeight = 0;
+                    state.player.jumping = false;
+                    state
